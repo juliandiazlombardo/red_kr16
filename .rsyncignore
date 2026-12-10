@@ -1,0 +1,9 @@
+.git
+.gitignore
+.rsyncignore
+.DS_Store
+__pycache__
+legacy
+figures
+kr16_train_env
+kr16_sim_env

@@ -1,0 +1,11 @@
+data:
+  seed: 0
+  n_train: 500000        # (pose, q) pairs used to train
+  n_test: 10000          # pairs the network never sees
+
+mlp:
+  hidden_size: 256
+  hidden_layers: 4
+  batch_size: 1024
+  epochs: 40
+  learning_rate: 0.001   # initial value, the scheduler lowers it to 0
