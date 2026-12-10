@@ -1,0 +1,8 @@
+# Regenerated with "main.py train"
+*.pt
+
+# Regenerated with requirements.txt
+kr16_train_env/
+
+__pycache__/
+.DS_Store
