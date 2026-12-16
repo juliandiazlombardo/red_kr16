@@ -11,11 +11,11 @@ sns.set_theme(style="whitegrid", rc={"grid.color": "#e7e7e7"})
 os.makedirs("figures", exist_ok=True)
 
 
-def plot_loss(name, train_mse, test_mse):
+def plot_loss(name, train_mse, val_mse):
     epochs = range(1, len(train_mse) + 1)
     fig, ax = plt.subplots(figsize=(6, 4), layout="constrained")
     sns.lineplot(x=epochs, y=train_mse, color=BLUE, label="Train", ax=ax)
-    sns.lineplot(x=epochs, y=test_mse, color=ORANGE, label="Test", ax=ax)
+    sns.lineplot(x=epochs, y=val_mse, color=ORANGE, label="Validation", ax=ax)
     ax.set(title=f"{name.upper()}: MSE during training", xlabel="Epoch", ylabel="MSE")
     fig.savefig(f"figures/{name}_loss.png", dpi=200)
 

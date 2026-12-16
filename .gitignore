@@ -6,3 +6,6 @@ kr16_train_env/
 
 __pycache__/
 .DS_Store
+
+# Training logs
+*.log
