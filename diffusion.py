@@ -1,6 +1,6 @@
 """
 Conditional diffusion model (DDPM) that learns the Inverse Geometric Model (pose -> q).
-The network predicts the Gaussian noise that was added to q. Inference: not yet.
+The network predicts the Gaussian noise that was added to q. Inference: predict_q().
 """
 import csv
 import os
@@ -9,7 +9,7 @@ import time
 import torch
 from torch import nn
 
-from robot import angles_to_vectors, pose_to_vector
+from robot import Q_MAX, Q_MIN, angles_to_vectors, pose_to_vector, vectors_to_angles
 
 # Apple GPU if available, else CPU
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -147,3 +147,51 @@ def train(net, cfg, dataset, out_dir):
         print(f"epoch {epoch}/{cfg['epochs']}", flush=True)
 
     return train_losses, val_losses
+
+
+def predict_q(net, cfg, M):
+    """Pose (N, 4, 4)  ->  q (N, 6), inside the joint limits"""
+    net.to(DEVICE)
+    net.eval()
+    with torch.no_grad():
+        p = pose_to_vector(M).to(DEVICE)
+        T = cfg["timesteps"]
+        N = len(p)
+
+        # Same noise schedule as in train()
+        betas = torch.linspace(cfg["beta_start"], cfg["beta_end"], T, device=DEVICE)
+        alphas = 1 - betas
+        alpha_bars = torch.cumprod(alphas, dim=0)
+
+        # Reverse diffusion: from pure noise q_T to q_0
+        qt = torch.randn(N, 6, 2, device=DEVICE)
+        for t in range(T, 0, -1):
+            beta = betas[t - 1]
+            alpha = alphas[t - 1]
+            alpha_bar = alpha_bars[t - 1]
+
+            # Same model input as in train()
+            timestep = torch.full((N, 1), t / T, device=DEVICE)
+            x = torch.cat([
+                qt.flatten(start_dim=1),
+                p,
+                timestep,
+            ], dim=1)
+
+            noise_pred = net(x)
+
+            # Mean of q_(t-1): remove the predicted noise
+            correction = beta / torch.sqrt(1 - alpha_bar)
+            mu = (qt - correction * noise_pred) / torch.sqrt(alpha)
+
+            if t == 1:
+                qt = mu                 # last step: no noise
+            else:
+                alpha_bar_prev = alpha_bars[t - 2]
+                sigma = torch.sqrt(beta * (1 - alpha_bar_prev) / (1 - alpha_bar))
+                qt = mu + sigma * torch.randn_like(qt)
+
+        q0 = qt
+
+    # atan2 does not need unit vectors
+    return vectors_to_angles(q0.cpu()).clamp(Q_MIN, Q_MAX)

@@ -34,6 +34,7 @@ def train(net, cfg, dataset):
 
     train_mse, test_mse = [], []
     for epoch in range(cfg["epochs"]):
+        net.train()
         total = 0
         for batch in torch.randperm(len(x)).split(cfg["batch_size"]):
             loss = nn.functional.mse_loss(net(x[batch]), v[batch])
@@ -44,6 +45,7 @@ def train(net, cfg, dataset):
             total += loss.item() * len(batch)
 
         train_mse.append(total / len(x))
+        net.eval()
         with torch.no_grad():
             test_mse.append(nn.functional.mse_loss(net(x_test), v_test).item())
         print(f"epoch {epoch + 1}/{cfg['epochs']}")
@@ -53,6 +55,7 @@ def train(net, cfg, dataset):
 
 def predict_q(net, M):
     """Pose (N, 4, 4)  ->  q (N, 6), inside the joint limits"""
+    net.eval()
     with torch.no_grad():
         v = net(pose_to_vector(M))
     return vectors_to_angles(v).clamp(Q_MIN, Q_MAX)
