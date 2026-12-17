@@ -29,8 +29,10 @@ if __name__ == "__main__":
     dataset = load_dataset(cfg["data"])
     torch.manual_seed(cfg["data"]["seed"])      # same initial weights every time
     if model == "mlp":
+        name = "mlp"
         net = mlp.MLP(cfg["mlp"]["hidden_size"], cfg["mlp"]["hidden_layers"])
     if model == "diffusion":
+        name = cfg["diffusion"]["name"]         # its folder models/<name>/ and its figures
         net = diffusion.NoisePredictor(cfg["diffusion"]["hidden_size"], cfg["diffusion"]["hidden_layers"])
 
     if command == "train":
@@ -40,24 +42,25 @@ if __name__ == "__main__":
             train_loss, val_loss = mlp.train(net, cfg["mlp"], dataset)
             torch.save(net.state_dict(), "mlp.pt")
         if model == "diffusion":
-            train_loss, val_loss = diffusion.train(net, cfg["diffusion"], dataset, "models/diffusion")
-        plot_loss(model, train_loss, val_loss)
+            train_loss, val_loss = diffusion.train(net, cfg["diffusion"], dataset, f"models/{name}")
+        plot_loss(name, train_loss, val_loss)
 
     # The saved network: mlp.pt, or the best epoch of the diffusion model
     if model == "mlp":
         net.load_state_dict(torch.load("mlp.pt"))
         predict_q = lambda M: mlp.predict_q(net, M)
     if model == "diffusion":
-        checkpoint = torch.load("models/diffusion/best.pt", map_location="cpu")
+        checkpoint = torch.load(f"models/{name}/best.pt", map_location="cpu")
         net.load_state_dict(checkpoint["model"])
-        predict_q = lambda M: diffusion.predict_q(net, checkpoint["config"], M)
+        samples = cfg["diffusion"]["samples"]
+        predict_q = lambda M: diffusion.predict_best_q(net, checkpoint["config"], M, samples)
 
     if command in ["train", "evaluate"]:
         from plots import plot_error
 
         q = predict_q(dataset["pose_test"])
         mm, degrees = pose_error(dgm(q), dataset["pose_test"])
-        plot_error(model, mm, degrees)
+        plot_error(name, mm, degrees)
 
     if command == "simulate":
         from simulate import simulate

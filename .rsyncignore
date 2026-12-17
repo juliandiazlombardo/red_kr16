@@ -7,6 +7,6 @@ legacy
 figures
 kr16_train_env
 kr16_sim_env
-models/diffusion/checkpoints
-models/diffusion/last.pt
-models/diffusion/train.log
+models/*/checkpoints
+models/*/last.pt
+models/*/train.log

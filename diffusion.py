@@ -9,7 +9,7 @@ import time
 import torch
 from torch import nn
 
-from robot import Q_MAX, Q_MIN, angles_to_vectors, pose_to_vector, vectors_to_angles
+from robot import Q_MAX, Q_MIN, angles_to_vectors, dgm, pose_error, pose_to_vector, vectors_to_angles
 
 # Apple GPU if available, else CPU
 DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -64,6 +64,9 @@ def train(net, cfg, dataset, out_dir):
     if os.path.exists(f"{out_dir}/last.pt"):
         raise SystemExit(f"{out_dir} already has a training: rename or delete it first.")
     os.makedirs(f"{out_dir}/checkpoints", exist_ok=True)
+
+    if cfg["init"]:     # continue from the weights of another training
+        net.load_state_dict(torch.load(cfg["init"], map_location="cpu")["model"])
 
     device = DEVICE
     net.to(device)
@@ -195,3 +198,15 @@ def predict_q(net, cfg, M):
 
     # atan2 does not need unit vectors
     return vectors_to_angles(q0.cpu()).clamp(Q_MIN, Q_MAX)
+
+
+def predict_best_q(net, cfg, M, samples):
+    """Samples several q for each pose and keeps the one whose DGM is closest to the pose"""
+    M_repeated = M.repeat_interleave(samples, dim=0)            # (N * samples, 4, 4)
+    q = predict_q(net, cfg, M_repeated)                         # (N * samples, 6)
+
+    mm, degrees = pose_error(dgm(q), M_repeated)
+    error = (mm / 1000 + torch.deg2rad(degrees)).view(len(M), samples)     # meters + radians
+    best = error.argmin(dim=1)
+
+    return q.view(len(M), samples, 6)[torch.arange(len(M)), best]
