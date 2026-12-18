@@ -9,7 +9,10 @@ The errors are always measured in the task space: the DGM of the predicted joint
 
 **Want to know more? Read the report: [report.pdf](report.pdf).**
 It also contains the lab report (direct, inverse and kinematic models of the KR16, an RRP turret and the UR-10).
-The arm animation in the PDF plays only in Adobe Acrobat Reader; other viewers show its last frame.
+
+The KR16 in the lab simulation, moved by each network (four poses, 3 s each):
+
+![The KR16 moved by the MLP and by the DDPM](figures/arm_animation.gif)
 
 ## Files
 
@@ -23,7 +26,7 @@ The arm animation in the PDF plays only in Adobe Acrobat Reader; other viewers s
 | `plots.py` | Loss and error plots, saved in `figures/` |
 | `simulate.py` | Sends the predicted joints to the ROS 2 lab simulation |
 | `run.sh` | Copies the project to the VM and starts the simulation there |
-| `figures/` | Loss and error plots of the trained networks |
+| `figures/` | Loss and error plots of the trained networks, and the arm animation |
 | `models/*/training_history.csv` | Loss per epoch of the three DDPM trainings (200, 400 and 600 epochs) |
 | `legacy/` | First scripts, before the project was split into modules |
 
