@@ -10,3 +10,4 @@ kr16_sim_env
 models/*/checkpoints
 models/*/last.pt
 models/*/train.log
+report

@@ -11,8 +11,8 @@ mlp:
   learning_rate: 0.001   # initial value, the scheduler lowers it to 0
 
 diffusion:
-  name: diffusion_continued        # its folder models/<name>/ and its figures
-  init: models/diffusion/best.pt   # starts from these weights (null: random weights)
+  name: diffusion_600                        # its folder models/<name>/ and its figures
+  init: models/diffusion_continued/best.pt   # starts from these weights (null: random weights)
   hidden_size: 256
   hidden_layers: 4
   batch_size: 1024
@@ -22,4 +22,4 @@ diffusion:
   beta_start: 0.0001
   beta_end: 0.02
   checkpoint_interval: 10
-  samples: 16                      # q sampled per pose, keeps the closest (DGM)
+  samples: 16                                # q sampled per pose, keeps the closest (DGM)

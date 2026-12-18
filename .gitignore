@@ -9,3 +9,16 @@ __pycache__/
 
 # Training logs
 *.log
+
+# LaTeX build files
+*.aux
+*.bbl
+*.blg
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Report sources and drafts stay local; GitHub gets only the final PDF, report.pdf
+# (a copy of report/codex_creative/main.pdf)
+report/

@@ -66,6 +66,6 @@ if __name__ == "__main__":
         from simulate import simulate
 
         try:
-            simulate(predict_q, dataset["pose_test"])
+            simulate(predict_q, dataset["pose_test"][:50])     # the first 50 test poses
         except KeyboardInterrupt:               # Ctrl+C to quit
             pass
